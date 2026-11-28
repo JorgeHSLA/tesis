@@ -12,8 +12,13 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-COPY requirements.txt ./
+COPY requirements.txt requirements-admin.txt ./
 RUN pip install -r requirements.txt
+
+# El SDK de Google (publicar en el bucket) solo entra en la imagen ADMIN; sin él,
+# verificar la credencial y publicar fallan con ModuleNotFoundError: google.
+ARG TELAR_ADMIN_BUILD=0
+RUN if [ "$TELAR_ADMIN_BUILD" = "1" ]; then pip install -r requirements-admin.txt; fi
 
 COPY app ./app
 
